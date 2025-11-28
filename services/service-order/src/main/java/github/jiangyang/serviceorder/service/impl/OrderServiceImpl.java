@@ -5,6 +5,7 @@ import java.util.List;
 
 import github.jiangyang.model.order.bean.Order;
 import github.jiangyang.model.product.bean.Product;
+import github.jiangyang.serviceorder.remote.ProductFeignClient;
 import github.jiangyang.serviceorder.service.OrderService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,16 +23,20 @@ public class OrderServiceImpl implements OrderService {
     private LoadBalancerClient loadBalancerClient;
     @Autowired
     private DiscoveryClient discoveryClient;
-
     @Autowired
     private RestTemplate restTemplate;
+    @Autowired
+    private ProductFeignClient productFeignClient;
 
     @Override
     public Order createOrder(Long productId, Long userId) {
         // Bean注入实现负载均衡的远程调用
 //        Product product = getProductFromRemoteWithLoadBalance(productId);
         // 注解实现负载均衡的远程调用
-        Product product = getProductFromRemoteWithLoadBalanceAndAnnotation(productId);
+//        Product product = getProductFromRemoteWithLoadBalanceAndAnnotation(productId);
+        // OpenFeign远程调用
+        Product product = productFeignClient.getProductById(productId);
+
         Order order = new Order();
         order.setId(1L);
         order.setTotalAmount(product.getPrice());
